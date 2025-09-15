@@ -105,13 +105,13 @@ struct ShortcutConfig: Codable {
   var readClipboard: ShortcutDefinition
 
   static let `default` = ShortcutConfig(
-    startRecording: ShortcutDefinition(key: .one, modifiers: [.command]),
-    stopRecording: ShortcutDefinition(key: .one, modifiers: [.command]),
-    startPrompting: ShortcutDefinition(key: .two, modifiers: [.command]),
-    stopPrompting: ShortcutDefinition(key: .two, modifiers: [.command]),
-    startVoiceResponse: ShortcutDefinition(key: .three, modifiers: [.command]),
-    stopVoiceResponse: ShortcutDefinition(key: .three, modifiers: [.command]),
-    readClipboard: ShortcutDefinition(key: .four, modifiers: [.command])
+    startRecording: ShortcutDefinition(key: .f1, modifiers: []),
+    stopRecording: ShortcutDefinition(key: .f1, modifiers: []),
+    startPrompting: ShortcutDefinition(key: .f2, modifiers: []),
+    stopPrompting: ShortcutDefinition(key: .f2, modifiers: []),
+    startVoiceResponse: ShortcutDefinition(key: .f3, modifiers: []),
+    stopVoiceResponse: ShortcutDefinition(key: .f3, modifiers: []),
+    readClipboard: ShortcutDefinition(key: .f4, modifiers: [])
   )
 }
 
