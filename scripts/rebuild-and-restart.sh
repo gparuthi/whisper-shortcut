@@ -18,7 +18,14 @@ if [ $? -eq 0 ]; then
     sleep 1
     
     echo "🚀 Starting WhisperShortcut application..."
-    open /Users/mgsgde/Library/Developer/Xcode/DerivedData/WhisperShortcut-budjpsyyuwuiqxgeultiqzrgjcos/Build/Products/Debug/WhisperShortcut.app
+    # Find the actual build path dynamically
+    BUILD_PATH=$(find ~/Library/Developer/Xcode/DerivedData -name "WhisperShortcut.app" -path "*/Debug/*" 2>/dev/null | head -1)
+    if [ -n "$BUILD_PATH" ]; then
+        open "$BUILD_PATH"
+    else
+        echo "❌ Could not find WhisperShortcut.app in DerivedData. Please check the build output."
+        exit 1
+    fi
     
     echo "🎉 WhisperShortcut has been rebuilt and restarted!"
 else

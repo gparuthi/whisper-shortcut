@@ -63,6 +63,7 @@ class MenuBarController: NSObject {
   private var shortcuts: Shortcuts?
   private var speechService: SpeechService?
   private var clipboardManager: ClipboardManager?
+  private var textPastingService: TextPastingService?
   private var audioPlaybackService: AudioPlaybackService?
   private var isVoicePlaying: Bool = false
 
@@ -259,6 +260,7 @@ class MenuBarController: NSObject {
     shortcuts = Shortcuts()
     shortcuts?.delegate = self  // Set MenuBarController as delegate
     clipboardManager = ClipboardManager()
+    textPastingService = TextPastingService(clipboardManager: clipboardManager!)
     speechService = SpeechService(clipboardManager: clipboardManager)
     audioPlaybackService = AudioPlaybackService.shared
 
@@ -843,15 +845,39 @@ extension MenuBarController: AudioRecorderDelegate {
 
   @MainActor
   private func handleTranscriptionSuccess(_ transcription: String) -> Bool {
-    // Copy to clipboard
-    clipboardManager?.copyToClipboard(text: transcription)
+    NSLog("🎤 TRANSCRIPTION-SUCCESS: Processing transcription result")
+
+    // Check if auto-paste is enabled
+    let autoPasteEnabled = UserDefaults.standard.bool(forKey: "autoPasteEnabled")
+    
+    if autoPasteEnabled {
+      NSLog("🔤 AUTO-PASTE: Auto-paste enabled, pasting transcription")
+      
+      // Check accessibility permission before pasting
+      if AccessibilityPermissionManager.hasAccessibilityPermission() {
+        // Get paste method preference
+        let pasteMethodString = UserDefaults.standard.string(forKey: "autoPasteMethod") ?? PasteMethod.cgEvent.rawValue
+        let pasteMethod = PasteMethod(rawValue: pasteMethodString) ?? .cgEvent
+        
+        // Paste the text using the selected method
+        textPastingService?.pasteTextWithMethod(transcription, method: pasteMethod)
+      } else {
+        NSLog("🔤 AUTO-PASTE: Missing accessibility permission, falling back to clipboard only")
+        // Fall back to clipboard only and show permission dialog
+        clipboardManager?.copyToClipboard(text: transcription)
+        AccessibilityPermissionManager.showAccessibilityPermissionDialog()
+      }
+    } else {
+      NSLog("🔤 AUTO-PASTE: Auto-paste disabled, copying to clipboard only")
+      // Copy to clipboard (traditional behavior)
+      clipboardManager?.copyToClipboard(text: transcription)
+    }
 
     // Show popup notification with the transcription text
     PopupNotificationWindow.showTranscriptionResponse(transcription)
 
     // Also show the traditional menu bar success indicator
     showTemporarySuccess()
-
     return true  // Clean up audio file
   }
 

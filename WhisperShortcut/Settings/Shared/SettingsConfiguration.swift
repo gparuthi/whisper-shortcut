@@ -179,6 +179,10 @@ struct SettingsDefaults {
   static let promptReasoningEffort = ReasoningEffort.minimal
   static let voiceResponseReasoningEffort = ReasoningEffort.minimal
 
+  // MARK: - Auto-Paste Settings
+  static let autoPasteEnabled = false
+  static let autoPasteMethod = PasteMethod.cgEvent
+
   // MARK: - Notification Settings
   static let showPopupNotifications = true
 
@@ -219,6 +223,10 @@ struct SettingsData {
   // Reasoning effort settings for GPT-5 models
   var promptReasoningEffort: ReasoningEffort = SettingsDefaults.promptReasoningEffort
   var voiceResponseReasoningEffort: ReasoningEffort = SettingsDefaults.voiceResponseReasoningEffort
+
+  // MARK: - Auto-Paste Settings
+  var autoPasteEnabled: Bool = SettingsDefaults.autoPasteEnabled
+  var autoPasteMethod: PasteMethod = SettingsDefaults.autoPasteMethod
 
   // MARK: - Notification Settings
   var showPopupNotifications: Bool = SettingsDefaults.showPopupNotifications

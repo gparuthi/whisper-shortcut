@@ -126,6 +126,15 @@ class SettingsViewModel: ObservableObject {
       data.voiceResponseReasoningEffort = SettingsDefaults.voiceResponseReasoningEffort
     }
 
+    // Load auto-paste settings
+    data.autoPasteEnabled = UserDefaults.standard.bool(forKey: "autoPasteEnabled")
+    if let savedPasteMethodString = UserDefaults.standard.string(forKey: "autoPasteMethod"),
+       let savedPasteMethod = PasteMethod(rawValue: savedPasteMethodString) {
+      data.autoPasteMethod = savedPasteMethod
+    } else {
+      data.autoPasteMethod = SettingsDefaults.autoPasteMethod
+    }
+
     // Load popup notifications setting
     let showPopupNotificationsExists =
       UserDefaults.standard.object(forKey: "showPopupNotifications") != nil
@@ -250,6 +259,10 @@ class SettingsViewModel: ObservableObject {
     UserDefaults.standard.set(data.promptReasoningEffort.rawValue, forKey: "promptReasoningEffort")
     UserDefaults.standard.set(
       data.voiceResponseReasoningEffort.rawValue, forKey: "voiceResponseReasoningEffort")
+
+    // Save auto-paste settings
+    UserDefaults.standard.set(data.autoPasteEnabled, forKey: "autoPasteEnabled")
+    UserDefaults.standard.set(data.autoPasteMethod.rawValue, forKey: "autoPasteMethod")
 
     // Save popup notifications setting
     UserDefaults.standard.set(data.showPopupNotifications, forKey: "showPopupNotifications")

@@ -33,6 +33,18 @@ struct SpeechToTextSettingsTab: View {
 
       // Transcription Model Section
       modelSection
+
+      // Section Divider with spacing
+      VStack(spacing: 0) {
+        Spacer()
+          .frame(height: SettingsConstants.sectionSpacing)
+        SectionDivider()
+        Spacer()
+          .frame(height: SettingsConstants.sectionSpacing)
+      }
+
+      // Auto-Paste Section
+      autoPasteSection
     }
   }
 
@@ -112,6 +124,92 @@ struct SpeechToTextSettingsTab: View {
         }
       }
     )
+  }
+
+  // MARK: - Auto-Paste Section
+  @ViewBuilder
+  private var autoPasteSection: some View {
+    VStack(alignment: .leading, spacing: SettingsConstants.internalSectionSpacing) {
+      SectionHeader(
+        title: "📋 Auto-Paste",
+        subtitle: "Automatically paste transcription at cursor position"
+      )
+
+      // Auto-Paste Toggle
+      HStack {
+        Text("Enable Auto-Paste:")
+          .frame(width: SettingsConstants.labelWidth, alignment: .leading)
+        
+        Toggle("", isOn: $viewModel.data.autoPasteEnabled)
+          .toggleStyle(SwitchToggleStyle())
+          .onChange(of: viewModel.data.autoPasteEnabled) { _ in
+            Task {
+              await viewModel.saveSettings()
+            }
+          }
+        
+        Spacer()
+      }
+
+      // Paste Method Selection (only shown when auto-paste is enabled)
+      if viewModel.data.autoPasteEnabled {
+        VStack(alignment: .leading, spacing: 12) {
+          Text("Paste Method:")
+            .font(.callout)
+            .fontWeight(.semibold)
+            .foregroundColor(.secondary)
+
+          VStack(alignment: .leading, spacing: 8) {
+            ForEach(PasteMethod.allCases, id: \.self) { method in
+              HStack {
+                Button(action: {
+                  viewModel.data.autoPasteMethod = method
+                  Task {
+                    await viewModel.saveSettings()
+                  }
+                }) {
+                  HStack {
+                    Image(systemName: viewModel.data.autoPasteMethod == method ? "largecircle.fill.circle" : "circle")
+                      .foregroundColor(viewModel.data.autoPasteMethod == method ? .accentColor : .secondary)
+                    
+                    VStack(alignment: .leading, spacing: 2) {
+                      Text(method.displayName)
+                        .font(.callout)
+                        .fontWeight(.medium)
+                      
+                      Text(method.description)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                    }
+                    
+                    Spacer()
+                  }
+                }
+                .buttonStyle(PlainButtonStyle())
+                .contentShape(Rectangle())
+              }
+            }
+          }
+        }
+        .padding(.leading, 20)
+      }
+
+      // Information about accessibility permissions
+      if viewModel.data.autoPasteEnabled {
+        VStack(alignment: .leading, spacing: 8) {
+          Text("ℹ️ Note:")
+            .font(.callout)
+            .fontWeight(.semibold)
+            .foregroundColor(.secondary)
+          
+          Text("Auto-paste requires accessibility permissions. You'll be prompted to grant these permissions when first using this feature.")
+            .font(.callout)
+            .foregroundColor(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.top, 8)
+      }
+    }
   }
 }
 
