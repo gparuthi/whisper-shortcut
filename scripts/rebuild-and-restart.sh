@@ -18,9 +18,15 @@ if [ $? -eq 0 ]; then
     sleep 1
     
     echo "🚀 Starting WhisperShortcut application..."
-    # Find the actual build path dynamically
-    BUILD_PATH=$(find ~/Library/Developer/Xcode/DerivedData -name "WhisperShortcut.app" -path "*/Debug/*" 2>/dev/null | head -1)
+    # Find the actual build path dynamically - prefer the main Build directory over Index.noindex
+    BUILD_PATH=$(find ~/Library/Developer/Xcode/DerivedData -name "WhisperShortcut.app" -path "*/Build/Products/Debug/*" ! -path "*/Index.noindex/*" 2>/dev/null | head -1)
+    if [ -z "$BUILD_PATH" ]; then
+        # Fallback to any Debug path if the main one isn't found, but exclude Index.noindex paths
+        BUILD_PATH=$(find ~/Library/Developer/Xcode/DerivedData -name "WhisperShortcut.app" -path "*/Debug/*" ! -path "*/Index.noindex/*" 2>/dev/null | head -1)
+    fi
+    
     if [ -n "$BUILD_PATH" ]; then
+        echo "📍 Found app at: $BUILD_PATH"
         open "$BUILD_PATH"
     else
         echo "❌ Could not find WhisperShortcut.app in DerivedData. Please check the build output."
